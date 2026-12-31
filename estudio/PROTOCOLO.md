@@ -2,6 +2,10 @@
 
 **Borrador 2.1 · 19 de diciembre de 2026 · Revisión institucional pendiente.** El alcance es la reanudación breve de dos equipos de fabricación, con cuatro kits cerrados, en Minecraft Java 1.21.1 escritorio y en español. La evidencia actual verifica el artefacto. La fase con personas necesita la autorización que indique el canal institucional y el consentimiento correspondiente.
 
+## Propósito inclusivo
+
+El estudio se enmarca en la motivación de accesibilidad del proyecto ([ODS 10, meta 10.2](https://www.un.org/sustainabledevelopment/es/inequality/)). Busca explorar el apoyo a personas que pierden el contexto de una tarea después de una interrupción, incluidas aquellas con discapacidad que presenten esa necesidad funcional. La inclusión es una finalidad de diseño; no se presupone un efecto clínico ni se atribuyen las dificultades a diagnósticos. Las condiciones y criterios de participación de este borrador se mantienen. Véase [alcance de accesibilidad](../docs/ACCESIBILIDAD.md).
+
 ## Decisiones antes de convocar
 
 1. Confirmar con asesoría la vía institucional y la versión de consentimiento. Registrar en la carpeta privada del estudio los responsables, el acceso, la fecha de cierre y el plazo de custodia aprobado. Registrar incidentalmente diagnósticos aumentaría el riesgo sin resolver la pregunta. Usar criterios funcionales autodeclarados.

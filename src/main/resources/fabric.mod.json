@@ -3,7 +3,7 @@
   "id": "retomar",
   "version": "${version}",
   "name": "Retomar",
-  "description": "Guía local para retomar secuencias de fabricación.",
+  "description": "Mod de accesibilidad orientado a recuperar el contexto y retomar tareas de fabricación.",
   "environment": "client",
   "entrypoints": {
     "client": [

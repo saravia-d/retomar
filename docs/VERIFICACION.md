@@ -11,6 +11,8 @@ La tarea `check` de Gradle ejecuta los bancos del proyecto. `build` incluye esa 
 | Análisis y revisión de observaciones | Seis pruebas de Python con datos sintéticos |
 | Interfaz del cliente de desarrollo | Ocho combinaciones de kit y modo recorridas en la versión base |
 
+Los bancos técnicos verifican el comportamiento del software, no su impacto en personas con discapacidad. Los propósitos, límites y evaluación prevista de la accesibilidad se documentan en [Accesibilidad e inclusión](ACCESIBILIDAD.md).
+
 ## Qué comprueba el oráculo
 
 `auditar_cerrado.py` enumera los estados alcanzables desde el punto de pausa de cada kit. Una arista representa una tanda legal de una receta del catálogo. El script propaga hacia atrás la distancia desde los estados terminales y compara cada clase con `PlanCerrado.java`. Si el mod propone fabricar algo, el script aplica la pista y verifica que, tras cada tanda, todavía quede ruta a las dos metas.

@@ -1,10 +1,25 @@
 # Retomar
 
-Mod de cliente para Minecraft Java sobre Fabric.
+Mod de accesibilidad para Minecraft Java sobre Fabric.
 
-Mi propuesta con Retomar es reducir la pérdida de contexto al volver a una partida. En lugar de empezar de cero o reconstruir mentalmente una tarea, quiero que el jugador pueda consultar su progreso y continuar desde el siguiente paso de fabricación.
+Creé Retomar con el propósito de contribuir a una experiencia de juego más inclusiva para personas con distintas discapacidades y necesidades de acceso, especialmente quienes encuentran dificultades para recordar, organizar o reanudar una tarea después de una interrupción.
+
+Mi propuesta es conservar el contexto de fabricación y ofrecer una guía que permita al jugador decidir cómo continuar, sin tener que reconstruir mentalmente todo el progreso ni depender de otra persona para recordar la tarea.
 
 Darien Valentino Saravia Torres · [@saravia-d](https://github.com/saravia-d)
+
+## Inclusión y ODS 10
+
+El proyecto se alinea con el [ODS 10, meta 10.2](https://www.un.org/sustainabledevelopment/es/inequality/), que promueve la inclusión de todas las personas, incluidas las personas con discapacidad. Retomar es mi contribución a este objetivo desde la ingeniería informática aplicada a videojuegos.
+
+| Funcionalidad | Propósito de accesibilidad |
+| --- | --- |
+| Progreso persistente por mundo y jugador | Apoyar la recuperación de la memoria de la tarea tras una pausa. |
+| Objetivo, último hito y siguiente paso | Reducir la carga de recordar y organizar una secuencia. |
+| Guía dinámica y alerta de bloqueo en escenarios preparados | Facilitar decisiones sobre los recursos y las recetas disponibles. |
+| Teclas reasignables y panel opcional | Dar flexibilidad de acceso y control de la información. |
+
+Estas son finalidades de diseño, no beneficios clínicos ni resultados de una evaluación con personas. El alcance actual se centra en barreras de reanudación de tareas y no garantiza accesibilidad para todas las discapacidades. Para conocer los límites y la evaluación propuesta, consulta [accesibilidad e inclusión](docs/ACCESIBILIDAD.md).
 
 ## Uso
 
