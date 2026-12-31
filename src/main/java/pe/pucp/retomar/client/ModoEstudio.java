@@ -2,8 +2,10 @@ package pe.pucp.retomar.client;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ToIntFunction;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -41,6 +43,8 @@ final class ModoEstudio {
     private final SesionEstudio sesion;
     private final KeyBinding abrir;
     private final KeyBinding panel;
+    private final int[] cantidades = new int[MATERIALES.length];
+    private final ToIntFunction<Material> inventario = m -> cantidades[m.ordinal()];
     private boolean visible = true;
     private long tick;
 
@@ -55,8 +59,8 @@ final class ModoEstudio {
     void actualizar(MinecraftClient cliente, boolean guia, boolean alternar) {
         tick++;
         if (cliente.currentScreen == null) {
-            var mochila = contar(cliente.player);
-            sesion.observar(m -> mochila.cantidades()[m.ordinal()], mochila.ajenos(), tick);
+            int ajenos = contar(cliente.player);
+            sesion.observar(inventario, ajenos, tick);
         }
         if (alternar && controlesDistintos(cliente)) { alternarPanel(); }
         if (guia && cliente.currentScreen == null && controlesDistintos(cliente)
@@ -67,25 +71,23 @@ final class ModoEstudio {
 
     void alternarPanel() { visible = !visible; }
 
-    private record Mochila(int[] cantidades, int ajenos) { }
-
-    private static Mochila contar(ClientPlayerEntity jugador) {
-        int[] conteo = new int[MATERIALES.length];
+    private int contar(ClientPlayerEntity jugador) {
+        Arrays.fill(cantidades, 0);
         int ajenos = 0;
         for (int i = 0; i < 36; i++) {
             ItemStack objeto = jugador.getInventory().getStack(i);
             if (objeto.isEmpty()) { continue; }
             Material material = OBJETOS.get(objeto.getItem());
             if (material == null) { ajenos += objeto.getCount(); }
-            else { conteo[material.ordinal()] += objeto.getCount(); }
+            else { cantidades[material.ordinal()] += objeto.getCount(); }
         }
         var secundaria = jugador.getOffHandStack();
-        if (secundaria.isOf(Items.SHIELD)) { conteo[ESCUDO.ordinal()] += secundaria.getCount(); }
+        if (secundaria.isOf(Items.SHIELD)) { cantidades[ESCUDO.ordinal()] += secundaria.getCount(); }
         else if (!secundaria.isEmpty()) { ajenos += secundaria.getCount(); }
         for (var pila : jugador.getArmorItems()) {
             if (!pila.isEmpty()) { ajenos += pila.getCount(); }
         }
-        return new Mochila(conteo, ajenos);
+        return ajenos;
     }
 
     private String instruccion() {

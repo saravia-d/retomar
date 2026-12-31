@@ -2,7 +2,7 @@ package pe.pucp.retomar.client;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.EnumMap;
+import java.util.UUID;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -42,6 +42,8 @@ public final class ModRetomar implements ClientModInitializer {
     private KeyBinding abrir;
     private KeyBinding cambiarPanel;
     private Path archivo;
+    private Path mundoActual;
+    private UUID jugadorActual;
     private Estado estado = Estado.inicial();
     private String aviso;
     private ModoEstudio estudio;
@@ -70,6 +72,8 @@ public final class ModRetomar implements ClientModInitializer {
     private void actualizar(MinecraftClient cliente) {
         if (cliente.player == null || cliente.getServer() == null) {
             archivo = null;
+            mundoActual = null;
+            jugadorActual = null;
             aviso = null;
             estudio = null;
             configuracionInvalida = false;
@@ -77,10 +81,12 @@ public final class ModRetomar implements ClientModInitializer {
             return;
         }
         Path mundo = cliente.getServer().getSavePath(WorldSavePath.ROOT);
-        Path carpeta = FabricLoader.getInstance().getConfigDir().resolve("retomar");
-        Path destino = ArchivoEstado.paraMundo(carpeta, mundo, cliente.player.getUuidAsString());
-        if (!destino.equals(archivo)) {
-            archivo = destino;
+        UUID jugador = cliente.player.getUuid();
+        if (!mundo.equals(mundoActual) || !jugador.equals(jugadorActual)) {
+            mundoActual = mundo;
+            jugadorActual = jugador;
+            Path carpeta = FabricLoader.getInstance().getConfigDir().resolve("retomar");
+            archivo = ArchivoEstado.paraMundo(carpeta, mundo, jugador.toString());
             estudio = null;
             configuracionInvalida = false;
             try {
@@ -111,9 +117,15 @@ public final class ModRetomar implements ClientModInitializer {
         while (cambiarPanel.wasPressed()) {
             actualizarEstado(estado.alternarPanel());
         }
-        if (estado.siguiente().isPresent() && aviso == null && cliente.currentScreen == null) {
-            EnumMap<Recurso, Integer> conteo = contar(cliente.player);
-            actualizarEstado(estado.observar(recurso -> conteo.getOrDefault(recurso, 0)));
+        if (aviso == null && cliente.currentScreen == null) {
+            var siguiente = estado.siguiente();
+            if (siguiente.isPresent()) {
+                Ruta.Paso paso = siguiente.get();
+                int cantidad = contar(cliente.player, paso.recurso(), paso.cantidad());
+                if (cantidad >= paso.cantidad()) {
+                    actualizarEstado(estado.observar(recurso -> cantidad));
+                }
+            }
         }
     }
 
@@ -145,20 +157,15 @@ public final class ModRetomar implements ClientModInitializer {
         }
     }
 
-    private static EnumMap<Recurso, Integer> contar(ClientPlayerEntity jugador) {
-        EnumMap<Recurso, Integer> cuenta = new EnumMap<>(Recurso.class);
-        // Las 36 ranuras principales cubren la barra rápida y la mochila.
+    private static int contar(ClientPlayerEntity jugador, Recurso recurso, int minimo) {
+        int cantidad = 0;
         for (int i = 0; i < 36; i++) {
             ItemStack pila = jugador.getInventory().getStack(i);
-            if (pila.isEmpty()) {
-                continue;
-            }
-            Recurso recurso = clasificar(pila);
-            if (recurso != null) {
-                cuenta.merge(recurso, pila.getCount(), Integer::sum);
-            }
+            if (pila.isEmpty() || clasificar(pila) != recurso) { continue; }
+            cantidad += pila.getCount();
+            if (cantidad >= minimo) { break; }
         }
-        return cuenta;
+        return cantidad;
     }
 
     private static Recurso clasificar(ItemStack pila) {

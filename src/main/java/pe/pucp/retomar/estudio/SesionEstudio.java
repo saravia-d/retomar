@@ -9,8 +9,12 @@ import pe.pucp.retomar.estudio.Escenario.Material;
 public final class SesionEstudio {
     public enum Panel { PREPARAR, FABRICAR_HITO, PAUSA_LISTA, VERIFICAR_RETORNO, DESVIACION, JUGAR }
 
+    private static final Material[] MATERIALES = Material.values();
+
     private final Configuracion config;
     private final AlmacenSesion almacen;
+    private final int[] cantidades = new int[MATERIALES.length];
+    private final ToIntFunction<Material> inventario = m -> cantidades[m.ordinal()];
     private boolean montajeVisto;
     private boolean checkpointEnEstaApertura;
     private int espera;
@@ -76,10 +80,25 @@ public final class SesionEstudio {
     }
 
     private void jugar(Estado anterior, ToIntFunction<Material> mochila, long tick) {
-        resultado = PlanCerrado.evaluar(config.escenario(), mochila);
-        var registro = anterior.registro().observar(config.escenario().metasEnMochila(mochila));
-        boolean bloqueo = resultado.estado() == PlanCerrado.Estado.BLOQUEADO;
-        almacen.actualizar(new Estado(Fase.JUEGO, registro, anterior.huboBloqueo() || bloqueo), tick);
+        boolean cambio = resultado == null;
+        for (Material material : MATERIALES) {
+            int i = material.ordinal();
+            int cantidad = mochila.applyAsInt(material);
+            if (cantidades[i] != cantidad) {
+                cantidades[i] = cantidad;
+                cambio = true;
+            }
+        }
+        if (cambio) {
+            resultado = PlanCerrado.evaluar(config.escenario(), inventario);
+        }
+        var registro = anterior.registro().observar(config.escenario().metasEnMochila(inventario));
+        boolean bloqueo = anterior.huboBloqueo() || resultado.estado() == PlanCerrado.Estado.BLOQUEADO;
+        Estado propuesto = anterior.fase() == Fase.JUEGO && registro == anterior.registro()
+            && bloqueo == anterior.huboBloqueo()
+            ? anterior : new Estado(Fase.JUEGO, registro, bloqueo);
+        // El guardado conserva sus reintentos aunque el inventario no cambie.
+        almacen.actualizar(propuesto, tick);
         panel = Panel.JUGAR;
     }
 }

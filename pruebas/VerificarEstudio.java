@@ -182,12 +182,37 @@ public final class VerificarEstudio {
         var reentrada = new SesionEstudio(c, new AlmacenSesion(ruta, c));
         reentrada.observar(contar(c.kit().pausa()), 0, 1);
         verificar("S_retorno_correcto", reentrada.panel() == SesionEstudio.Panel.JUGAR);
+        var planInicial = reentrada.resultado().orElseThrow();
+        reentrada.observar(contar(c.kit().pausa()), 0, 2);
+        verificar("S_reutiliza_plan_sin_cambios", reentrada.resultado().orElseThrow() == planInicial);
         var perdida = contar(Map.of(TABLON, 4, HIERRO, 1, ANTORCHA, 8));
-        reentrada.observar(perdida, 0, 2);
+        reentrada.observar(perdida, 0, 3);
         verificar("S_E2_lingote_tardio_bloqueado",
             reentrada.resultado().orElseThrow().estado() == PlanCerrado.Estado.BLOQUEADO
             && reentrada.resultado().orElseThrow().pista().isEmpty());
         verificar("S_bloqueo_persistido", new AlmacenSesion(ruta, c).actual().huboBloqueo());
+        var planBloqueado = reentrada.resultado().orElseThrow();
+        reentrada.observar(perdida, 0, 4);
+        verificar("S_reutiliza_plan_bloqueado", reentrada.resultado().orElseThrow() == planBloqueado);
+        reentrada.observar(contar(c.kit().pausa()), 0, 5);
+        verificar("S_recalcula_al_recuperar_recursos",
+            reentrada.resultado().orElseThrow().equals(planInicial));
+        reentrada.observar(contar(Map.of(ESCUDO, 1, ANTORCHA, 8)), 0, 6);
+        verificar("S_recalcula_al_completar",
+            reentrada.resultado().orElseThrow().estado() == PlanCerrado.Estado.COMPLETO);
+        verificar("S_conserva_bloqueo_historico", new AlmacenSesion(ruta, c).actual().huboBloqueo());
+        Files.delete(ruta);
+        Files.createDirectory(ruta);
+        reentrada.observar(perdida, 0, 7);
+        verificar("S_fallo_guardado_en_juego", reentrada.aviso() == AlmacenSesion.Aviso.ESCRITURA);
+        Files.delete(ruta);
+        var pendiente = reentrada.resultado().orElseThrow();
+        reentrada.observar(perdida, 0, 26);
+        verificar("S_respeta_espera_en_juego", !Files.exists(ruta));
+        reentrada.observar(perdida, 0, 27);
+        verificar("S_reintenta_con_plan_en_cache",
+            reentrada.resultado().orElseThrow() == pendiente
+            && reentrada.aviso() == AlmacenSesion.Aviso.NINGUNO && Files.isRegularFile(ruta));
         Files.writeString(ruta, "incoherente");
         var corrupto = new AlmacenSesion(ruta, c);
         corrupto.actualizar(Estado.inicial(), 50);
