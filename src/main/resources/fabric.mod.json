@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "retomar",
+  "version": "${version}",
+  "name": "Retomar",
+  "description": "Guía local para retomar secuencias de fabricación.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pe.pucp.retomar.client.ModRetomar"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "authors": [
+    "Darien Valentino Saravia Torres"
+  ],
+  "contact": {
+    "homepage": "https://github.com/saravia-d",
+    "sources": "https://github.com/saravia-d/retomar",
+    "issues": "https://github.com/saravia-d/retomar/issues"
+  }
+}

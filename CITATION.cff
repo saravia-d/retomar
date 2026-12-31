@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Si utilizas Retomar en un trabajo, cita el software mediante este registro."
+title: "Retomar"
+type: software
+authors:
+  - given-names: "Darien Valentino"
+    family-names: "Saravia Torres"
+    website: "https://github.com/saravia-d"
+version: "2.1.0"
+repository-code: "https://github.com/saravia-d/retomar"
+abstract: "Mod de Fabric que conserva hitos y orienta la reanudación de tareas de fabricación en Minecraft Java."
+keywords:
+  - fabric
+  - minecraft-mod
+  - accesibilidad
+  - reanudacion-de-tareas

@@ -1,0 +1,58 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+}
+
+group = 'io.github.saravia-d'
+version = '2.1.0'
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.1'
+    mappings 'net.fabricmc:yarn:1.21.1+build.3:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.6+1.21.1'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.named('processResources') {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand(version: project.version) }
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+def jdkPruebas = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+def evidenciaPruebas = layout.buildDirectory.dir('evidencia-retomar')
+def pythonPredeterminado = System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'
+def python = providers.environmentVariable('RETOMAR_PYTHON').orElse(pythonPredeterminado)
+
+tasks.register('verificarRetomar') {
+    description = 'Comprueba núcleos, kits cerrados, preparación y análisis sintético.'
+    group = 'verification'
+    doLast {
+        def salida = evidenciaPruebas.get().asFile.absolutePath
+        def javaBin = jdkPruebas.get().executablePath.asFile.parent
+        for (def programa : ['ejecutar.py', 'auditar_cerrado.py', 'verificar_analisis.py', 'verificar_mundos.py']) {
+            project.exec {
+                executable python.get()
+                environment 'RETOMAR_JAVA_BIN', javaBin
+                args new File(projectDir, 'pruebas/' + programa).absolutePath
+                if (programa != 'verificar_mundos.py') {
+                    args salida
+                }
+            }
+        }
+    }
+}
+
+tasks.named('check') { dependsOn 'verificarRetomar' }

@@ -1,0 +1,43 @@
+{
+  "por_kit": {
+    "E1": {
+      "estados": 21,
+      "terminales": 6,
+      "factibles_no_terminales": 15,
+      "bloqueados": 0,
+      "pistas_en_camino_minimo": 15,
+      "tandas_minimas_desde_pausa": 4
+    },
+    "E2": {
+      "estados": 9,
+      "terminales": 1,
+      "factibles_no_terminales": 2,
+      "bloqueados": 6,
+      "pistas_en_camino_minimo": 2,
+      "tandas_minimas_desde_pausa": 2
+    },
+    "T1": {
+      "estados": 17,
+      "terminales": 2,
+      "factibles_no_terminales": 5,
+      "bloqueados": 10,
+      "pistas_en_camino_minimo": 5,
+      "tandas_minimas_desde_pausa": 3
+    },
+    "T2": {
+      "estados": 61,
+      "terminales": 6,
+      "factibles_no_terminales": 22,
+      "bloqueados": 33,
+      "pistas_en_camino_minimo": 22,
+      "tandas_minimas_desde_pausa": 3
+    }
+  },
+  "total": {
+    "estados": 108,
+    "terminales": 15,
+    "factibles_no_terminales": 44,
+    "bloqueados": 49,
+    "pistas_en_camino_minimo": 44
+  }
+}

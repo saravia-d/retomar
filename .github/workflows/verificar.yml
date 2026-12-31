@@ -1,0 +1,50 @@
+name: Compilar y verificar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    name: Verificación en ${{ matrix.sistema }}
+    strategy:
+      fail-fast: false
+      matrix:
+        sistema: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.sistema }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Build en Linux
+        if: runner.os == 'Linux'
+        run: sh gradlew --no-daemon clean build
+
+      - name: Build en Windows
+        if: runner.os == 'Windows'
+        run: .\gradlew.bat --no-daemon clean build
+
+      - name: Guardar el mod y los resultados
+        uses: actions/upload-artifact@v7
+        with:
+          name: retomar-${{ matrix.sistema }}
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            build/evidencia-retomar/
+          if-no-files-found: error
